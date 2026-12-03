@@ -11,7 +11,7 @@
 \newcommand{\todo}[1]{\textcolor{red}{[\textbf{TODO:} #1]}}
 \date{}
 \title{Novaminds System for the FLAG 2027 Face--Voice Association Challenge}
-\name{Mahi Woaliu Hasan, \todo{other team members}}
+\name{Mahi Woaliu Hasan, \ Shahira Alima, \ Mahmuda Rahman }
 \address{\todo{affiliation}; contact: Woaliuhasan7@gmail.com}
 \begin{document}\ninept
 \maketitle
@@ -25,20 +25,48 @@ FLAG 2027 asks for a score for each (face, voice) trial, with English and Bengal
 \textbf{Overview.} Figure~\ref{fig:arch} shows the system. A trial score is $-\tfrac15\sum_{m=1}^{5} \bar{c}_m$, where $\bar{c}_m$ is the cosine similarity of the face-tower and voice-tower outputs of member $m$, averaged over three training seeds (lower means same person). The members have equal weight.
 
 \begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{fig_architecture.png}
+\includegraphics[width=\columnwidth]{fig1.png}
 \caption{System architecture: five two-tower members; the final score is minus the mean of their cosine similarities.}\label{fig:arch}
 \end{figure}
 
-\textbf{Members and encoders.} All pretrained encoders are public and frozen except in member 4. Face: VGGFace2 InceptionResnetV1 \cite{vggface2} (members 1--3), CLIP ViT-B/16 \cite{clip} (member 3), AdaFace IR-101 trained on WebFace12M \cite{adaface} (member 5). Voice: ReDimNet2-B3 (member 1, VoxCeleb2-dev checkpoint\footnote{\url{https://github.com/PalabraAI/redimnet2}}), a VoxBlink2 SimAM-ResNet100 \cite{voxblink2} with WavLM-base-plus-SV \cite{wavlm} (member 2), ECAPA-TDNN \cite{ecapa} with WavLM-SV (member 3), CAM++ \cite{campp} (member 5). Member 4 (``xj0'') fine-tunes the InceptionResnetV1 and WavLM-SV encoders jointly with an $N$-way cross-modal loss and pools several clips per query; its three independent runs are averaged into one member. A frozen ViT age estimator is an extra input of the face towers (members 1--3 and 5). Predicted gender is never an input; gender only composes training batches.
+\textbf{Members and encoders.} All pretrained encoders are public and frozen except in member 4. Face: VGGFace2 InceptionResnetV1 \cite{vggface2} (members 1--3), CLIP ViT-B/16 \cite{clip} (member 3), AdaFace IR-101 trained on WebFace12M \cite{adaface} (member 5). Voice: ReDimNet2-B3 (member 1, VoxCeleb2-dev checkpoint\footnote{\url{https://github.com/PalabraAI/redimnet2}}), a VoxBlink2 SimAM-ResNet100 \cite{voxblink2} with WavLM-base-plus-SV \cite{wavlm} (member 2), ECAPA-TDNN \cite{ecapa} with WavLM-SV (member 3), CAM++ \cite{campp} (member 5). Member 4 (``xj0'') fine-tunes the InceptionResnetV1 and WavLM-SV encoders jointly with an $N$-way cross-modal loss and pools several clips per query; its three independent runs are averaged into one member. A frozen ViT age estimator is an extra input of the face towers (members 1--3 and 5). Predicted gender is never an input; gender only composes training batches. Table~\ref{tab:members} summarises the members.
+
+\begin{table}[t]\centering\small
+\caption{System members and their encoders. Stage~A = VoxCeleb2 pre-training.}\label{tab:members}
+\begin{tabular}{clll}\toprule
+\# & Face encoder & Voice encoder & Stage~A\\\midrule
+1 & VGGFace2 (Inception-ResNet-V1) & ReDimNet2-B3 & \checkmark\\
+2 & VGGFace2 & VoxBlink2-ResNet100 + WavLM & \checkmark\\
+3 & VGGFace2 + CLIP ViT-B/16 & ECAPA-TDNN + WavLM & \checkmark\\
+4 & InceptionResnetV1 (fine-tuned) & WavLM-SV (fine-tuned) & --\\
+5 & AdaFace IR-101 & CAM++ & \checkmark\\\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Towers and loss.} Each tower is an MLP (256--256--128, L2-normalised output). We use a multi-positive supervised contrastive loss across modalities (temperature 0.1) \cite{supcon} with a batch-hard margin term (margin 0.2, weight 0.5) and a training-only age head. Batches hold 64 identities with 4 items each, and half of the batches are drawn from a single gender.
 
 \textbf{Flip augmentation.} For members 1--3 the stored VGGFace2 embedding of each evaluation face is replaced by $\ell_2(\mathbf{e}+\ell_2(\mathbf{e}_{\text{mirror}}))$, where $\mathbf{e}_{\text{mirror}}$ is the embedding of the mirrored crop. It uses only the trial's own image.
 
 \section{Data and training}
-\textbf{VoxCeleb.} Stage A trains the towers on VoxCeleb2 \cite{vox2} features for 12 epochs (learning rate $10^{-3}$). Speakers detected as Bengali by a VoxLingua107 language-ID model \cite{voxlingua} are removed beforehand. Member 4's encoders are fine-tuned on VoxCeleb (Bengali removed) and English FLAG data. \todo{exact VoxCeleb1/VoxCeleb2 subsets and clip counts}
+\textbf{VoxCeleb.} Stage~A trains the towers on VoxCeleb2 \cite{vox2} (development set, Bengali-speaking identities removed via VoxLingua107 language-ID filtering \cite{voxlingua}) for 12 epochs (learning rate $10^{-3}$). Member~4's encoders are fine-tuned jointly on VoxCeleb2 (Bengali removed) and the English FLAG training set.
 
-\textbf{FLAG.} Stage B trains on the 70 English FLAG training identities (all of them) for 15 epochs (learning rate $10^{-4}$, AdamW, weight decay $10^{-4}$, cosine decay). No Bengali FLAG data is used. Regularisation is Gaussian feature noise (0.02) and dropout. Epochs are fixed, with no checkpoint selection. Final models use three seeds.
+\textbf{FLAG.} Stage~B trains on the 70 English FLAG training identities (all of them) for 15 epochs (learning rate $10^{-4}$, AdamW, weight decay $10^{-4}$, cosine decay). No Bengali FLAG data is used. Regularisation is Gaussian feature noise (0.02) and dropout. Epochs are fixed, with no checkpoint selection. Final models use three seeds. Table~\ref{tab:config} lists the key hyperparameters.
+
+\begin{table}[t]\centering\small
+\caption{Training hyperparameters (members 1--3 and 5; member~4 uses only Stage~B on FLAG+VoxCeleb2).}\label{tab:config}
+\begin{tabular}{lll}\toprule
+Hyperparameter & Stage~A & Stage~B\\\midrule
+Data & VoxCeleb2 dev (Bengali removed) & 70 English FLAG ids\\
+Epochs & 12 & 15\\
+Learning rate & $10^{-3}$ & $10^{-4}$\\
+Warm-up epochs & -- & 3\\
+Batch & 64 ids $\times$ 4 & 64 ids $\times$ 4\\
+Same-gender fraction & 0.5 & 0.5\\
+Temperature & 0.1 & 0.1\\
+Weight decay & $10^{-4}$ & $10^{-4}$\\
+Seeds & 3 & 3\\\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Compliance.} Each trial is scored independently; we verified that re-scoring single trials reproduces the batched scores. There is no score normalisation, clustering, cohort or evaluation statistic. The public encoders keep their original pretraining, which we do not control. \todo{state what VoxBlink2, ECAPA, CAM++ and the age model were pretrained on, after reading their model cards}
 
@@ -66,7 +94,7 @@ Members 1--3 & 18.83 & 33.57\\
 \caption{CodaBench evaluation, overall EER (\%).}\label{tab:lb}
 \begin{tabular}{lc}\toprule
 Submission & EER\\\midrule
-0.5 \,ew\_aux + 0.5 \,xj0 & 25.39\\
+0.5\,ew\_aux + 0.5\,xj0 & 25.39\\
 Members 1--4 (equal weights, age-only) & 20.33\\
 Final: 1--4 with flip augmentation + member 5 & \textbf{18.90}\\\bottomrule
 \end{tabular}\end{table}
