@@ -72,12 +72,12 @@ Seeds & 3 & 3\\\bottomrule
 \textbf{Compliance.} Each trial is scored independently; we verified that re-scoring single trials reproduces the batched scores. There is no score normalisation, clustering, cohort or evaluation statistic. The public encoders keep their original pretraining, which we do not control. \todo{state what VoxBlink2, ECAPA, CAM++ and the age model were pretrained on, after reading their model cards}
 
 \section{Experiments}
-\textbf{Protocol.} We use 7-fold identity-level cross-validation on the 70 English identities (10 per fold, three seeds) and report pooled out-of-fold EER (\%) on the random-negative (rn) and same-gender (sg) lists \todo{confirm the list names}. The fine-tuned encoders of member 4 saw 56 of the 70 identities, so every cross-validation number with member 4 is leaky; the tables below exclude it.
+\textbf{Protocol.} We use 7-fold identity-level cross-validation on the 70 English identities (10 per fold, three seeds) and report pooled out-of-fold EER (\%) under the no-gender and gender protocols on English. The fine-tuned encoders of member 4 saw 56 of the 70 identities, so every cross-validation number with member 4 is leaky; the tables below exclude it.
 
 \begin{table}[t]\centering\small
-\caption{Out-of-fold EER (\%), 7-fold identity CV, lower is better.}\label{tab:cv}
+\caption{Out-of-fold EER (\%), 7-fold identity CV on English, lower is better.}\label{tab:cv}
 \begin{tabular}{lcc}\toprule
-Configuration & rn & sg\\\midrule
+Configuration & no-gender & gender\\\midrule
 VGGFace2 + ReDimNet2-B3 & 21.90 & 33.60\\
 VGGFace2 + CAM++ & 20.17 & 33.69\\
 Average of the two & 19.84 & 33.34\\
@@ -89,7 +89,7 @@ Members 1--3 & 18.83 & 33.57\\
 \quad + flip + AdaFace/CAM++ & 19.09 & 33.34\\\bottomrule
 \end{tabular}\end{table}
 
-\textbf{Cross-validation findings.} Table~\ref{tab:cv} shows that averaging two voice encoders helps on the rn list, that flip augmentation changes the EER by at most 0.15 points, and that the AdaFace members are clearly worse on their own and add no significant gain to members 1--3. For member 4, the gain over a model without the $N$-way loss and query pooling was $-1.13$ (rn) and $-1.35$ (sg) points on a 14-identity hold-out; fine-tuning without these two components gave no gain.
+\textbf{Cross-validation findings.} Table~\ref{tab:cv} shows that averaging two voice encoders helps under the no-gender protocol, that flip augmentation changes the EER by at most 0.15 points, and that the AdaFace members are clearly worse on their own and add no significant gain to members 1--3. For member 4, the gain over a model without the $N$-way loss and query pooling was $-1.13$ (no-gender) and $-1.35$ (gender) points on a 14-identity hold-out; fine-tuning without these two components gave no gain.
 
 \begin{table}[t]\centering\small
 \caption{CodaBench evaluation EER (\%). Per-list scores are from the organizers' local evaluator on the final submission.}\label{tab:lb}
