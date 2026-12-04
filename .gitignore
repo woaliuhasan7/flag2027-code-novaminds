@@ -3,3 +3,6 @@ __pycache__/
 .env
 *token*
 kaggle.json
+paper/paper.aux
+paper/paper.log
+paper/paper.synctex.gz
