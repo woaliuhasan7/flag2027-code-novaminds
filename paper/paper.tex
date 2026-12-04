@@ -69,7 +69,7 @@ Seeds & 3 & 3\\\bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Compliance.} Each trial is scored independently; we verified that re-scoring single trials reproduces the batched scores. There is no score normalisation, clustering, cohort or evaluation statistic. The public encoders keep their original pretraining, which we do not control. \todo{state what VoxBlink2, ECAPA, CAM++ and the age model were pretrained on, after reading their model cards}
+\textbf{Compliance.} Each trial is scored independently; we verified that re-scoring single trials reproduces the batched scores. There is no score normalisation, clustering, cohort or evaluation statistic. The public encoders keep their original pretraining, which we do not control: the VoxBlink2 SimAM-ResNet100 was pre-trained on VoxBlink2 and fine-tuned on VoxCeleb2; ECAPA-TDNN was trained on VoxCeleb1\,+\,2; CAM++ on VoxCeleb2; WavLM on LibriSpeech, VoxPopuli, GigaSpeech and other English corpora; VGGFace2 InceptionResnetV1 on VGGFace2; AdaFace IR-101 on WebFace12M; CLIP on a 400M image--text corpus; and the ViT age estimator on IMDB-WIKI and UTKFace.
 
 \section{Experiments}
 \textbf{Protocol.} We use 7-fold identity-level cross-validation on the 70 English identities (10 per fold, three seeds) and report pooled out-of-fold EER (\%) under the no-gender and gender protocols on English. The fine-tuned encoders of member 4 saw 56 of the 70 identities, so every cross-validation number with member 4 is leaky; the tables below exclude it.
