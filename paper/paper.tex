@@ -31,15 +31,16 @@ FLAG 2027 asks for a score for each (face, voice) trial, with English and Bengal
 
 \textbf{Members and encoders.} All pretrained encoders are public and frozen except in member 4. Face: VGGFace2 InceptionResnetV1 \cite{vggface2} (members 1--3), CLIP ViT-B/16 \cite{clip} (member 3), AdaFace IR-101 trained on WebFace12M \cite{adaface} (member 5). Voice: ReDimNet2-B3 (member 1, VoxCeleb2-dev checkpoint\footnote{\url{https://github.com/PalabraAI/redimnet2}}), a VoxBlink2 SimAM-ResNet100 \cite{voxblink2} with WavLM-base-plus-SV \cite{wavlm} (member 2), ECAPA-TDNN \cite{ecapa} with WavLM-SV (member 3), CAM++ \cite{campp} (member 5). Member 4 (``xj0'') fine-tunes the InceptionResnetV1 and WavLM-SV encoders jointly with an $N$-way cross-modal loss and pools several clips per query; its three independent runs are averaged into one member. A frozen ViT age estimator is an extra input of the face towers (members 1--3 and 5). Predicted gender is never an input; gender only composes training batches. Table~\ref{tab:members} summarises the members.
 
-\begin{table}[t]\centering\small
-\caption{System members and their encoders. Stage~A = VoxCeleb2 pre-training.}\label{tab:members}
-\begin{tabular}{clll}\toprule
-\# & Face encoder & Voice encoder & Stage~A\\\midrule
-1 & VGGFace2 (Inception-ResNet-V1) & ReDimNet2-B3 & \checkmark\\
-2 & VGGFace2 & VoxBlink2-ResNet100 + WavLM & \checkmark\\
-3 & VGGFace2 + CLIP ViT-B/16 & ECAPA-TDNN + WavLM & \checkmark\\
-4 & InceptionResnetV1 (fine-tuned) & WavLM-SV (fine-tuned) & --\\
-5 & AdaFace IR-101 & CAM++ & \checkmark\\\bottomrule
+\begin{table}[t]\centering\scriptsize
+\caption{System members, encoders, and their original pretraining datasets.}\label{tab:members}
+\begin{tabular}{cllll}\toprule
+\# & Face encoder & Face pretrained on & Voice encoder & Voice pretrained on\\\midrule
+1 & VGGFace2 IRv1 & VGGFace2 & ReDimNet2-B3 & VoxCeleb2\\
+2 & VGGFace2 IRv1 & VGGFace2 & VoxBlink2-ResNet100 + WavLM & VoxBlink2+VC2 / LS+VP+GS\\
+3 & VGGFace2 IRv1 + CLIP & VGGFace2 / 400M pairs & ECAPA-TDNN + WavLM & VC1+2 / LS+VP+GS\\
+4 & IRv1 (fine-tuned) & VGGFace2 $\to$ FLAG & WavLM-SV (fine-tuned) & LS+VP+GS $\to$ FLAG\\
+5 & AdaFace IR-101 & WebFace12M & CAM++ & VoxCeleb2\\\bottomrule
+\multicolumn{5}{l}{VC = VoxCeleb, LS = LibriSpeech, VP = VoxPopuli, GS = GigaSpeech.}
 \end{tabular}
 \end{table}
 
